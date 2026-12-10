@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("AngularSquadBackend")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+f13d8b8b84127fadcad68f2e4e96b5ded11f12d2")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+798084638297f7143c2f7055d403b27cfbf21d59")]
 [assembly: System.Reflection.AssemblyProductAttribute("AngularSquadBackend")]
 [assembly: System.Reflection.AssemblyTitleAttribute("AngularSquadBackend")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
