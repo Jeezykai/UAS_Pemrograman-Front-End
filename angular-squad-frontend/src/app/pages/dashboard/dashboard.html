@@ -1,0 +1,190 @@
+<section class="row" aria-label="Ringkasan Angular Squad">
+  <div class="col-lg-3 col-6">
+    <article class="small-box text-bg-primary">
+      <div class="inner">
+        <h3>128</h3>
+        <p>Data Barang</p>
+      </div>
+      <i class="small-box-icon bi bi-box-seam" aria-hidden="true"></i>
+      <a class="small-box-footer" routerLink="/data-barang">
+        Buka data barang <i class="bi bi-arrow-right-circle" aria-hidden="true"></i>
+      </a>
+    </article>
+  </div>
+  <div class="col-lg-3 col-6">
+    <article class="small-box text-bg-success">
+      <div class="inner">
+        <h3>12</h3>
+        <p>Dokter Aktif</p>
+      </div>
+      <i class="small-box-icon bi bi-heart-pulse" aria-hidden="true"></i>
+      <a class="small-box-footer" routerLink="/master-detail">
+        Lihat master detail <i class="bi bi-arrow-right-circle" aria-hidden="true"></i>
+      </a>
+    </article>
+  </div>
+  <div class="col-lg-3 col-6">
+    <article class="small-box text-bg-warning">
+      <div class="inner">
+        <h3>64</h3>
+        <p>Pendaftaran</p>
+      </div>
+      <i class="small-box-icon bi bi-clipboard2-pulse" aria-hidden="true"></i>
+      <a class="small-box-footer" routerLink="/master-detail">
+        Kelola pendaftaran <i class="bi bi-arrow-right-circle" aria-hidden="true"></i>
+      </a>
+    </article>
+  </div>
+  <div class="col-lg-3 col-6">
+    <article class="small-box text-bg-danger">
+      <div class="inner">
+        <h3>8</h3>
+        <p>Jadwal Operasi</p>
+      </div>
+      <i class="small-box-icon bi bi-calendar2-check" aria-hidden="true"></i>
+      <a class="small-box-footer" routerLink="/master-detail">
+        Lihat jadwal <i class="bi bi-arrow-right-circle" aria-hidden="true"></i>
+      </a>
+    </article>
+  </div>
+</section>
+
+<section class="row">
+  <div class="col-lg-7">
+    <article class="card">
+      <div class="card-header">
+        <h2 class="card-title">Aktivitas Pendaftaran</h2>
+        <div class="card-tools">
+          <span class="badge text-bg-primary">7 hari terakhir</span>
+          <button class="btn btn-tool" type="button" aria-label="Opsi grafik">
+            <i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="activity-chart">
+          <div class="chart-y-labels" aria-hidden="true">
+            <span>80</span><span>60</span><span>40</span><span>20</span><span>0</span>
+          </div>
+          <svg
+            class="chart-svg"
+            viewBox="0 0 720 250"
+            role="img"
+            aria-label="Grafik contoh pendaftaran dan kunjungan selama tujuh hari"
+          >
+            <defs>
+              <linearGradient id="registrationFill" x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0%" stop-color="#0d6efd" stop-opacity=".28"></stop>
+                <stop offset="100%" stop-color="#0d6efd" stop-opacity=".02"></stop>
+              </linearGradient>
+              <linearGradient id="visitorFill" x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0%" stop-color="#20c997" stop-opacity=".23"></stop>
+                <stop offset="100%" stop-color="#20c997" stop-opacity=".02"></stop>
+              </linearGradient>
+            </defs>
+            <g class="chart-grid">
+              <line x1="0" y1="15" x2="720" y2="15"></line>
+              <line x1="0" y1="67" x2="720" y2="67"></line>
+              <line x1="0" y1="119" x2="720" y2="119"></line>
+              <line x1="0" y1="171" x2="720" y2="171"></line>
+              <line x1="0" y1="223" x2="720" y2="223"></line>
+            </g>
+            <path class="area-visitors" d="M0 153 C55 137 75 174 130 126 S218 75 276 91 S356 148 414 113 S505 69 558 94 S664 156 720 78 L720 235 L0 235Z"></path>
+            <path class="line-visitors" d="M0 153 C55 137 75 174 130 126 S218 75 276 91 S356 148 414 113 S505 69 558 94 S664 156 720 78"></path>
+            <path class="area-registrations" d="M0 179 C62 173 86 109 145 132 S222 201 284 184 S363 48 419 75 S492 176 552 139 S657 55 720 43 L720 235 L0 235Z"></path>
+            <path class="line-registrations" d="M0 179 C62 173 86 109 145 132 S222 201 284 184 S363 48 419 75 S492 176 552 139 S657 55 720 43"></path>
+          </svg>
+          <div class="chart-x-labels" aria-hidden="true">
+            <span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span>
+          </div>
+        </div>
+        <div class="chart-legend">
+          <span><i class="legend-dot blue"></i>Pendaftaran</span>
+          <span><i class="legend-dot green"></i>Kunjungan</span>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <div class="col-lg-5">
+    <article class="card h-100">
+      <div class="card-header">
+        <h2 class="card-title">Akses Cepat</h2>
+      </div>
+      <div class="card-body">
+        <div class="quick-link-grid">
+          <a class="quick-link" routerLink="/data-barang">
+            <span class="quick-link-icon bg-primary-subtle text-primary"><i class="bi bi-box-seam" aria-hidden="true"></i></span>
+            <span><strong>Data Barang</strong><small>Kelola inventaris</small></span>
+            <i class="bi bi-arrow-up-right quick-link-arrow" aria-hidden="true"></i>
+          </a>
+          <a class="quick-link" routerLink="/user-management">
+            <span class="quick-link-icon bg-success-subtle text-success"><i class="bi bi-people" aria-hidden="true"></i></span>
+            <span><strong>Pengguna</strong><small>Kelola akun</small></span>
+            <i class="bi bi-arrow-up-right quick-link-arrow" aria-hidden="true"></i>
+          </a>
+          <a class="quick-link" routerLink="/dropdown-checkbox">
+            <span class="quick-link-icon bg-warning-subtle text-warning-emphasis"><i class="bi bi-ui-checks" aria-hidden="true"></i></span>
+            <span><strong>Dropdown &amp; Checkbox</strong><small>Contoh komponen</small></span>
+            <i class="bi bi-arrow-up-right quick-link-arrow" aria-hidden="true"></i>
+          </a>
+          <a class="quick-link" routerLink="/settings">
+            <span class="quick-link-icon bg-danger-subtle text-danger"><i class="bi bi-gear" aria-hidden="true"></i></span>
+            <span><strong>Settings</strong><small>Pengaturan aplikasi</small></span>
+            <i class="bi bi-arrow-up-right quick-link-arrow" aria-hidden="true"></i>
+          </a>
+        </div>
+      </div>
+      <div class="card-footer text-body-secondary small">
+        Gunakan menu sidebar untuk membuka seluruh fitur Angular Squad.
+      </div>
+    </article>
+  </div>
+</section>
+
+<section class="row">
+  <div class="col-12">
+    <article class="card">
+      <div class="card-header">
+        <h2 class="card-title">Aktivitas Terbaru</h2>
+        <div class="card-tools">
+          <a class="btn btn-tool" routerLink="/signalr/notifications" aria-label="Buka notifikasi">
+            <i class="bi bi-bell" aria-hidden="true"></i>
+          </a>
+          <a class="btn btn-tool" routerLink="/signalr/live-chat" aria-label="Buka live chat">
+            <i class="bi bi-chat-dots" aria-hidden="true"></i>
+          </a>
+        </div>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead>
+              <tr><th>FITUR</th><th>DESKRIPSI</th><th>STATUS</th><th class="text-end">AKSI</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><i class="bi bi-bell me-2 text-primary" aria-hidden="true"></i>Notifications</td>
+                <td>Notifikasi real-time melalui SignalR</td>
+                <td><span class="badge text-bg-success">Siap digunakan</span></td>
+                <td class="text-end"><a class="btn btn-sm btn-outline-primary" routerLink="/signalr/notifications">Buka</a></td>
+              </tr>
+              <tr>
+                <td><i class="bi bi-chat-dots me-2 text-success" aria-hidden="true"></i>Live Chat</td>
+                <td>Obrolan langsung dengan pengguna lain</td>
+                <td><span class="badge text-bg-success">Siap digunakan</span></td>
+                <td class="text-end"><a class="btn btn-sm btn-outline-primary" routerLink="/signalr/live-chat">Buka</a></td>
+              </tr>
+              <tr>
+                <td><i class="bi bi-database me-2 text-warning" aria-hidden="true"></i>Master Data</td>
+                <td>Data barang dan master detail</td>
+                <td><span class="badge text-bg-primary">Terintegrasi</span></td>
+                <td class="text-end"><a class="btn btn-sm btn-outline-primary" routerLink="/data-barang">Buka</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>

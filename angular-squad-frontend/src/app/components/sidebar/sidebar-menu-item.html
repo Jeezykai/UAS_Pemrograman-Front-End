@@ -1,0 +1,69 @@
+<li class="nav-item">
+  @if (menu().children.length > 0) {
+    <div class="sidebar-menu-parent">
+      @if (menu().url_menu) {
+        <a
+          [routerLink]="menu().url_menu"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }"
+          [attr.aria-label]="menu().menu_name"
+          class="nav-link"
+        >
+          <i class="nav-icon bi {{ iconFor(menu().menu_name) }}" aria-hidden="true"></i>
+          <p>{{ menu().menu_name }}</p>
+        </a>
+        <button
+          type="button"
+          class="sidebar-tree-toggle"
+          (click)="toggle()"
+          [attr.aria-label]="(expanded() ? 'Collapse ' : 'Expand ') + menu().menu_name"
+          [attr.aria-expanded]="expanded()"
+          [attr.aria-controls]="'menu-children-' + menu().id"
+        >
+          <i class="bi bi-chevron-right" [class.rotated]="expanded()" aria-hidden="true"></i>
+        </button>
+      } @else {
+        <button
+          type="button"
+          class="nav-link sidebar-parent-button"
+          (click)="toggle()"
+          [attr.aria-label]="(expanded() ? 'Collapse ' : 'Expand ') + menu().menu_name"
+          [attr.aria-expanded]="expanded()"
+          [attr.aria-controls]="'menu-children-' + menu().id"
+        >
+          <i class="nav-icon bi {{ iconFor(menu().menu_name) }}" aria-hidden="true"></i>
+          <p>{{ menu().menu_name }}</p>
+          <i class="nav-arrow bi bi-chevron-right" [class.rotated]="expanded()" aria-hidden="true"></i>
+        </button>
+      }
+    </div>
+
+    <ul
+      [id]="'menu-children-' + menu().id"
+      class="nav nav-treeview menu-children"
+      [class.is-expanded]="expanded()"
+      [attr.aria-hidden]="!expanded()"
+      [attr.inert]="expanded() ? null : ''"
+    >
+      @for (child of menu().children; track child.id) {
+        <app-sidebar-menu-item [menu]="child" />
+      }
+    </ul>
+  } @else if (menu().url_menu) {
+    <a
+      [routerLink]="menu().url_menu"
+      routerLinkActive="active"
+      [routerLinkActiveOptions]="{ exact: true }"
+      [attr.aria-label]="menu().menu_name"
+      class="nav-link"
+    >
+      <i class="nav-icon bi {{ iconFor(menu().menu_name) }}" aria-hidden="true"></i>
+      <p>{{ menu().menu_name }}</p>
+    </a>
+  } @else {
+    <span class="nav-link sidebar-label">
+      <i class="nav-icon bi {{ iconFor(menu().menu_name) }}" aria-hidden="true"></i>
+      <p>{{ menu().menu_name }}</p>
+    </span>
+  }
+</li>

@@ -1,0 +1,114 @@
+@if (auth.isAuthenticated()) {
+  <div
+    class="app-wrapper sidebar-expand-lg layout-fixed"
+    [attr.data-bs-theme]="darkMode() ? 'dark' : 'light'"
+    [class.sidebar-open]="sidebarOpen()"
+    [class.sidebar-mini]="sidebarCollapsed()"
+    [class.sidebar-collapse]="sidebarCollapsed()"
+  >
+    <app-sidebar></app-sidebar>
+
+    @if (sidebarOpen()) {
+      <button
+        class="sidebar-overlay"
+        type="button"
+        aria-label="Close navigation"
+        (click)="sidebarOpen.set(false)"
+      ></button>
+    }
+
+    <nav class="app-header navbar navbar-expand bg-body" aria-label="Top navigation">
+      <div class="container-fluid">
+        <ul class="navbar-nav">
+          <li class="nav-item">
+            <button
+              class="nav-link"
+              type="button"
+              aria-label="Toggle sidebar"
+              (click)="toggleSidebar()"
+            >
+              <i class="bi bi-list" aria-hidden="true"></i>
+            </button>
+          </li>
+          <li class="nav-item d-none d-md-block">
+            <a class="nav-link" routerLink="/dashboard">
+              <i class="bi bi-house-door me-1" aria-hidden="true"></i>
+              Dashboard
+            </a>
+          </li>
+        </ul>
+
+        <form class="topbar-search d-none d-lg-flex" role="search" (submit)="$event.preventDefault()">
+          <i class="bi bi-search" aria-hidden="true"></i>
+          <input type="search" placeholder="Search..." aria-label="Search Angular Squad" />
+        </form>
+
+        <ul class="navbar-nav ms-auto align-items-center">
+          <li class="nav-item">
+            <a class="nav-link position-relative" routerLink="/signalr/notifications" aria-label="Notifications">
+              <i class="bi bi-bell" aria-hidden="true"></i>
+              <span class="navbar-badge badge text-bg-warning">Live</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/signalr/live-chat" aria-label="Live chat">
+              <i class="bi bi-chat-dots" aria-hidden="true"></i>
+            </a>
+          </li>
+          <li class="nav-item d-none d-sm-block">
+            <button
+              class="nav-link"
+              type="button"
+              [attr.aria-label]="darkMode() ? 'Switch to light theme' : 'Switch to dark theme'"
+              (click)="toggleTheme()"
+            >
+              <i class="bi" [class.bi-sun]="darkMode()" [class.bi-moon-stars]="!darkMode()" aria-hidden="true"></i>
+            </button>
+          </li>
+          <li class="nav-item user-menu">
+            <span class="user-avatar" aria-hidden="true">
+              {{ currentUser?.fullName?.charAt(0) || currentUser?.username?.charAt(0) || 'U' }}
+            </span>
+            <span class="d-none d-md-inline">{{ currentUser?.fullName || currentUser?.username || 'User' }}</span>
+          </li>
+          <li class="nav-item">
+            <button class="nav-link" type="button" aria-label="Keluar" title="Keluar" (click)="logout()">
+              <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+            </button>
+          </li>
+        </ul>
+      </div>
+    </nav>
+
+    <main class="app-main">
+      <div class="app-content-header">
+        <div class="container-fluid">
+          <div class="row align-items-center">
+            <div class="col-sm-6">
+              <h1 class="page-title">Angular Squad</h1>
+            </div>
+            <div class="col-sm-6">
+              <ol class="breadcrumb float-sm-end mb-0">
+                <li class="breadcrumb-item"><a routerLink="/dashboard">Home</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Workspace</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="app-content">
+        <div class="container-fluid">
+          <router-outlet></router-outlet>
+        </div>
+      </div>
+    </main>
+
+    <footer class="app-footer">
+      <div><strong>Angular Squad</strong> · Admin Dashboard</div>
+      <div>Belajar Angular</div>
+    </footer>
+  </div>
+} @else {
+  <router-outlet></router-outlet>
+}

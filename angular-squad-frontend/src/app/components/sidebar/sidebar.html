@@ -1,0 +1,72 @@
+<aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
+  <div class="sidebar-brand">
+    <a routerLink="/dashboard" class="brand-link">
+      <span class="brand-mark"><i class="bi bi-grid-1x2-fill" aria-hidden="true"></i></span>
+      <span class="brand-text fw-light">Angular <strong>Squad</strong></span>
+    </a>
+  </div>
+
+  <div class="sidebar-wrapper">
+    <nav aria-label="Main navigation">
+      <ul class="nav sidebar-menu flex-column" role="menu">
+        @if (loadError(); as error) {
+          <li class="nav-item">
+            <p role="alert" class="sidebar-message text-danger-emphasis">{{ error }}</p>
+          </li>
+        } @else if (isLoading()) {
+          <li class="nav-item">
+            <p class="sidebar-message text-white-50">Memuat menu...</p>
+          </li>
+        } @else if (menus().length === 0) {
+          <li class="nav-item">
+            <p class="sidebar-message text-white-50">Belum ada menu aktif.</p>
+          </li>
+        }
+
+        @for (menu of rootMenus(); track menu.id) {
+          <app-sidebar-menu-item [menu]="menu" />
+        }
+
+        <li class="nav-header">REAL-TIME</li>
+        <li class="nav-item">
+          <a
+            routerLink="/signalr/notifications"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: true }"
+            class="nav-link"
+          >
+            <i class="nav-icon bi bi-bell" aria-hidden="true"></i>
+            <p>Notifications</p>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a
+            routerLink="/signalr/live-chat"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: true }"
+            class="nav-link"
+          >
+            <i class="nav-icon bi bi-chat-dots" aria-hidden="true"></i>
+            <p>Live Chat</p>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a
+            routerLink="/transaksi-penjualan"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: true }"
+            class="nav-link"
+          >
+            <i class="nav-icon bi bi-receipt" aria-hidden="true"></i>
+            <p>Transaksi Penjualan</p>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <button type="button" class="sidebar-doc-link" (click)="logout()">
+      <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+      Keluar
+    </button>
+  </div>
+</aside>

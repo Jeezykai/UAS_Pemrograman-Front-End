@@ -1,0 +1,83 @@
+@AngularSquadBackend_HostAddress = https://localhost:7001
+@token = replace-with-a-valid-jwt
+
+### Get a doctor's details for today
+GET {{AngularSquadBackend_HostAddress}}/api/dokter/1/details
+Authorization: Bearer {{token}}
+Accept: application/json
+
+###
+
+### Doctor not found
+GET {{AngularSquadBackend_HostAddress}}/api/dokter/999999/details
+Authorization: Bearer {{token}}
+Accept: application/json
+
+###
+
+### Get sales transactions
+GET {{AngularSquadBackend_HostAddress}}/api/transaksi-penjualan
+Authorization: Bearer {{token}}
+Accept: application/json
+
+###
+
+### Get one sales transaction
+GET {{AngularSquadBackend_HostAddress}}/api/transaksi-penjualan/1
+Authorization: Bearer {{token}}
+Accept: application/json
+
+###
+
+### Create a sales transaction (PPN 2.5% is calculated by the API)
+POST {{AngularSquadBackend_HostAddress}}/api/transaksi-penjualan
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "items": [
+    { "barangId": 1, "jumlah": 2 },
+    { "barangId": 2, "jumlah": 1 }
+  ]
+}
+
+###
+
+### Replace items on a sales transaction
+PUT {{AngularSquadBackend_HostAddress}}/api/transaksi-penjualan/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "items": [
+    { "barangId": 1, "jumlah": 3 }
+  ]
+}
+
+###
+
+### Delete a sales transaction and restore its stock
+DELETE {{AngularSquadBackend_HostAddress}}/api/transaksi-penjualan/1
+Authorization: Bearer {{token}}
+
+###
+
+### Bulk delete sales transactions and restore stock
+POST {{AngularSquadBackend_HostAddress}}/api/transaksi-penjualan/bulk-delete
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "ids": [1, 2]
+}
+
+###
+
+### Bulk delete master barang (fails with 409 if any item is in a sales transaction)
+POST {{AngularSquadBackend_HostAddress}}/api/barang/bulk-delete
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "ids": [1, 2]
+}

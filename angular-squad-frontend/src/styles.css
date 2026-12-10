@@ -1,0 +1,134 @@
+@import "tailwindcss";
+
+html,
+body {
+  min-width: 320px;
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background-color: #f4f6f9;
+  color: #212529;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+.app-wrapper {
+  min-height: 100vh;
+  color: var(--bs-body-color);
+}
+
+.app-header {
+  position: sticky;
+  top: 0;
+}
+
+.topbar-search {
+  width: min(250px, 28vw);
+  align-items: center;
+  gap: 0.55rem;
+  margin-left: 1rem;
+  padding: 0.35rem 0.65rem;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 0.25rem;
+  color: var(--bs-secondary-color);
+  font-size: 0.875rem;
+}
+
+.topbar-search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--bs-body-color);
+}
+
+.topbar-search input::placeholder {
+  color: var(--bs-secondary-color);
+}
+
+.user-menu {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  color: var(--bs-navbar-color);
+  font-size: 0.875rem;
+}
+
+.user-avatar {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border-radius: 50%;
+  background: #0d6efd;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.page-title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 400;
+}
+
+.app-content-header {
+  padding: 1rem 1rem 0.5rem;
+}
+
+.app-content {
+  padding: 0 1rem 1rem;
+}
+
+.app-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.app-wrapper.sidebar-open::before {
+  display: none;
+  content: "991.98px";
+}
+
+@media (max-width: 575.98px) {
+  .app-content-header {
+    padding-right: 0.75rem;
+    padding-left: 0.75rem;
+  }
+
+  .app-content {
+    padding-right: 0.75rem;
+    padding-left: 0.75rem;
+  }
+
+  .app-content-header .breadcrumb {
+    display: none;
+  }
+
+  .app-footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 991.98px) {
+  .sidebar-expand-lg.sidebar-open .sidebar-overlay {
+    position: fixed;
+    z-index: 1037;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: rgb(0 0 0 / 20%);
+    visibility: visible;
+  }
+}

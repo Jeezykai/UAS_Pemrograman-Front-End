@@ -1,0 +1,140 @@
+<section class="mx-auto max-w-6xl">
+  <div class="mb-6">
+    <p class="text-sm font-semibold uppercase tracking-wide text-indigo-600">SignalR</p>
+    <h2 class="mt-1 text-2xl font-bold text-slate-900">Live chat</h2>
+    <p class="mt-2 text-sm text-slate-600">Join the public room to chat with users connected in real time.</p>
+  </div>
+
+  @if (!joined()) {
+    <div class="grid min-h-[420px] place-items-center rounded-xl border border-slate-200 bg-white p-5 shadow-sm md:p-8">
+      <form class="w-full max-w-md space-y-4 rounded-xl border border-slate-200 bg-slate-50 p-6" (ngSubmit)="join()">
+        <div>
+          <h3 class="text-xl font-bold text-slate-900">Join the chat room</h3>
+          <p class="mt-2 text-sm leading-6 text-slate-600">
+            Choose a display name. Messages are shared with everyone in the room.
+          </p>
+        </div>
+        <label class="block">
+          <span class="mb-1.5 block text-sm font-medium text-slate-700">Display name</span>
+          <input
+            class="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100"
+            name="userName"
+            [ngModel]="userName()"
+            (ngModelChange)="userName.set($event)"
+            placeholder="Your name"
+            maxlength="20"
+            autocomplete="nickname"
+            required
+          />
+        </label>
+        @if (error(); as errorMessage) {
+          <p class="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800" role="alert">
+            {{ errorMessage }}
+          </p>
+        }
+        <button
+          class="w-full rounded-lg bg-indigo-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+          type="submit"
+          [disabled]="!userName().trim() || connecting()"
+        >
+          {{ connecting() ? 'Connecting...' : 'Join chat' }}
+        </button>
+      </form>
+    </div>
+  } @else {
+    <div class="chat-shell">
+      <aside class="chat-users">
+        <div class="mb-3 flex items-center justify-between">
+          <h3 class="text-sm font-semibold text-white">Online users</h3>
+          <span class="rounded-full bg-white/15 px-2.5 py-1 text-xs font-semibold text-white">{{ chat.users().length }}</span>
+        </div>
+        <div class="space-y-1">
+          @for (user of chat.users(); track user) {
+            <div class="flex items-center gap-2.5 rounded-lg px-2 py-2 text-sm text-slate-200" [class.bg-white/10]="user === currentUser()">
+              <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full text-xs font-bold text-white" [style.background]="'hsl(' + hue(user) + ' 45% 42%)'">
+                {{ initial(user) }}
+              </span>
+              <span class="truncate">{{ user }}@if (user === currentUser()) { <span class="text-slate-400">(you)</span> }</span>
+            </div>
+          } @empty {
+            <p class="px-2 py-3 text-xs text-slate-400">No users online.</p>
+          }
+        </div>
+      </aside>
+
+      <section class="chat-room">
+        <header class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-4 py-3 md:px-6">
+          <div>
+            <h3 class="font-semibold text-slate-900">Public room</h3>
+            <p class="mt-0.5 text-xs text-slate-500">{{ chat.users().length }} online</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="inline-flex items-center gap-2 text-xs font-semibold"
+              [class.text-emerald-700]="chat.status() === 'connected'"
+              [class.text-amber-700]="chat.status() === 'connecting' || chat.status() === 'reconnecting'"
+              [class.text-red-700]="chat.status() === 'disconnected'"
+            >
+              <span class="h-2 w-2 rounded-full bg-current"></span>{{ statusLabel() }}
+            </span>
+            <button class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-red-300 hover:text-red-700" type="button" (click)="leave()">
+              Leave
+            </button>
+          </div>
+        </header>
+
+        <div class="chat-messages" #messageList aria-live="polite">
+          @if (chat.messages().length === 0) {
+            <p class="m-auto text-sm text-slate-500">No messages yet. Start the conversation.</p>
+          }
+          @for (message of chat.messages(); track $index) {
+            @if (message.system) {
+              <p class="self-center rounded-full bg-white px-3 py-1 text-xs text-slate-500 shadow-sm">{{ message.text }}</p>
+            } @else {
+              <div class="flex max-w-[85%] items-end gap-2.5" [class.self-end]="message.user === currentUser()" [class.flex-row-reverse]="message.user === currentUser()">
+                @if (message.user !== currentUser()) {
+                  <span class="mb-1 grid h-8 w-8 shrink-0 place-items-center rounded-full text-xs font-bold text-white" [style.background]="'hsl(' + hue(message.user) + ' 45% 42%)'">
+                    {{ initial(message.user) }}
+                  </span>
+                }
+                <div class="min-w-0 rounded-2xl border border-slate-200 bg-white px-3.5 py-2 shadow-sm" [class.rounded-br-sm]="message.user !== currentUser()" [class.rounded-bl-sm]="message.user === currentUser()" [class.border-indigo-600]="message.user === currentUser()" [class.bg-indigo-600]="message.user === currentUser()" [class.text-white]="message.user === currentUser()">
+                  @if (message.user !== currentUser()) {
+                    <p class="mb-0.5 text-xs font-semibold text-indigo-700">{{ message.user }}</p>
+                  }
+                  <p class="whitespace-pre-wrap break-words text-sm">{{ message.text }}</p>
+                  <time class="mt-1 block text-right text-[10px]" [class.text-slate-500]="message.user !== currentUser()" [class.text-indigo-100]="message.user === currentUser()">
+                    {{ message.sentAt | date: 'HH:mm' }}
+                  </time>
+                </div>
+              </div>
+            }
+          }
+        </div>
+
+        @if (error(); as errorMessage) {
+          <p class="mx-4 mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800 md:mx-6" role="alert">
+            {{ errorMessage }}
+          </p>
+        }
+
+        <form class="flex gap-2 border-t border-slate-200 bg-white p-3 md:gap-3 md:p-4" (ngSubmit)="send()">
+          <input
+            class="min-w-0 flex-1 rounded-full border border-slate-300 px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100"
+            name="draft"
+            [ngModel]="draft()"
+            (ngModelChange)="draft.set($event)"
+            placeholder="Write a message..."
+            maxlength="1000"
+            autocomplete="off"
+          />
+          <button
+            class="rounded-full bg-indigo-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+            type="submit"
+            [disabled]="chat.status() !== 'connected' || !draft().trim()"
+          >
+            Send
+          </button>
+        </form>
+      </section>
+    </div>
+  }
+</section>

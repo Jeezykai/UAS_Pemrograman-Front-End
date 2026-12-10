@@ -1,0 +1,69 @@
+:host {
+  display: contents;
+}
+
+.sidebar-menu-parent {
+  display: flex;
+  align-items: center;
+}
+
+.sidebar-menu-parent > .nav-link {
+  flex: 1;
+}
+
+.sidebar-tree-toggle {
+  display: grid;
+  width: 2rem;
+  height: 2.5rem;
+  flex: 0 0 auto;
+  place-items: center;
+  margin-left: -2.35rem;
+  border: 0;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.sidebar-tree-toggle:hover {
+  color: #fff;
+}
+
+.sidebar-tree-toggle i,
+.sidebar-parent-button .nav-arrow {
+  transition: transform 180ms ease;
+}
+
+.sidebar-tree-toggle i.rotated,
+.sidebar-parent-button .nav-arrow.rotated {
+  transform: rotate(90deg);
+}
+
+.sidebar-parent-button {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  text-align: left;
+}
+
+.sidebar-parent-button p {
+  flex: 1;
+}
+
+.sidebar-label {
+  cursor: default;
+}
+
+.menu-children {
+  display: none;
+}
+
+.menu-children.is-expanded {
+  display: block;
+  overflow: visible;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-tree-toggle i,
+  .sidebar-parent-button .nav-arrow {
+    transition: none;
+  }
+}

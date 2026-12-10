@@ -1,0 +1,332 @@
+<section class="space-y-6">
+  <div>
+    <p class="text-sm font-medium text-blue-700">Data inventaris</p>
+    <h2 class="mt-1 text-2xl font-bold text-slate-900">Dropdown &amp; Checkbox</h2>
+    <p class="mt-2 text-sm text-slate-600">
+      Pilih kategori dan barang. Barang yang ditambahkan disimpan di database table_barang.
+    </p>
+  </div>
+
+  @if (errorMessage(); as error) {
+    <p
+      role="alert"
+      class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+    >
+      {{ error }}
+    </p>
+  }
+
+  <section
+    aria-labelledby="add-item-heading"
+    class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
+  >
+    <h3 id="add-item-heading" class="text-lg font-semibold text-slate-900">Tambah barang</h3>
+    <form (submit)="addBarang($event)" class="mt-5">
+      <div class="grid gap-4 sm:grid-cols-2">
+        <label class="block text-sm font-medium text-slate-700">
+          Kategori
+          <select
+            [value]="selectedCategoryId()"
+            (change)="selectCategory($event)"
+            class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-slate-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
+          >
+            <option value="">Pilih kategori</option>
+            @for (category of categories; track category.id) {
+              <option [value]="category.id">{{ category.name }}</option>
+            }
+          </select>
+        </label>
+
+        <label class="block text-sm font-medium text-slate-700">
+          Barang
+          <select
+            [value]="selectedBarangId()"
+            (change)="selectBarang($event)"
+            [disabled]="!selectedCategoryId() || availableItems().length === 0"
+            class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-slate-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
+          >
+            <option value="">
+              {{
+                !selectedCategoryId()
+                  ? 'Pilih kategori terlebih dahulu'
+                  : availableItems().length
+                    ? 'Pilih barang'
+                    : 'Semua barang kategori ini sudah ditambahkan'
+              }}
+            </option>
+            @for (item of availableItems(); track item.id) {
+              <option [value]="item.id">{{ item.name }}</option>
+            }
+          </select>
+        </label>
+      </div>
+
+      <div class="mt-4 grid gap-4 sm:grid-cols-2">
+        <label class="block text-sm font-medium text-slate-700">
+          Stok
+          <input
+            type="number"
+            min="0"
+            step="1"
+            required
+            [value]="newStock()"
+            (input)="updateField('stock', $event)"
+            class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-slate-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
+          />
+        </label>
+
+        <label class="block text-sm font-medium text-slate-700">
+          Harga
+          <input
+            type="number"
+            min="0"
+            max="9999999999.99"
+            step="0.01"
+            required
+            [value]="newPrice()"
+            (input)="updateField('price', $event)"
+            class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-slate-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
+          />
+        </label>
+      </div>
+
+      <div class="mt-5">
+        <button
+          type="submit"
+          [disabled]="isSaving() || !selectedBarangId()"
+          class="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-slate-300"
+        >
+          {{ isSaving() ? 'Menyimpan...' : 'Tambahkan ke daftar' }}
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <section
+    aria-labelledby="item-list-heading"
+    class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
+  >
+    <div class="flex flex-wrap items-baseline justify-between gap-2">
+      <h3 id="item-list-heading" class="text-lg font-semibold text-slate-900">Daftar barang</h3>
+      <p class="text-sm text-slate-500" aria-live="polite">
+        {{ checkedCount() }} dipilih dari {{ barangList().length }} barang
+      </p>
+    </div>
+
+    <div class="relative mt-4">
+      <label for="item-search" class="block text-sm font-medium text-slate-700">
+        Cari barang
+      </label>
+      <input
+        id="item-search"
+        type="search"
+        autocomplete="off"
+        role="combobox"
+        aria-autocomplete="list"
+        aria-controls="item-search-suggestions"
+        [attr.aria-expanded]="suggestions().length > 0"
+        [value]="searchTerm()"
+        (input)="updateSearchTerm($event)"
+        placeholder="Cari teks di mana saja dalam nama barang"
+        class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
+      />
+      @if (suggestions().length > 0) {
+        <ul
+          id="item-search-suggestions"
+          role="listbox"
+          aria-label="Saran barang"
+          class="absolute z-10 mt-1 max-h-52 w-full overflow-y-auto rounded-lg border border-slate-200 bg-white py-1 shadow-lg"
+        >
+          @for (suggestion of suggestions(); track suggestion.id) {
+            <li role="presentation">
+              <button
+                type="button"
+                role="option"
+                (click)="selectSuggestion(suggestion.namaBarang)"
+                class="w-full px-3 py-2 text-left text-sm text-slate-700 hover:bg-blue-50 hover:text-blue-800"
+              >
+                {{ suggestion.namaBarang }}
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+
+    @if (isLoading()) {
+      <p
+        role="status"
+        class="mt-4 rounded-lg bg-slate-50 px-4 py-6 text-center text-sm text-slate-500"
+      >
+        Memuat barang dari database...
+      </p>
+    } @else if (barangList().length === 0) {
+      <p class="mt-4 rounded-lg bg-slate-50 px-4 py-6 text-center text-sm text-slate-500">
+        Belum ada barang di table_barang. Tambahkan barang menggunakan formulir di atas.
+      </p>
+    } @else {
+      <div class="mt-4 overflow-x-auto">
+        <table class="w-full min-w-[640px] divide-y divide-slate-200 text-left text-sm">
+          <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+            <tr>
+              <th scope="col" class="w-12 px-4 py-3">
+                <span class="sr-only">Pilih barang</span>
+              </th>
+              <th scope="col" class="px-4 py-3 font-semibold">
+                <div class="flex items-center gap-2">
+                  <input
+                    id="select-all-barang"
+                    type="checkbox"
+                    [checked]="areAllMatchingChecked()"
+                    [indeterminate]="areSomeMatchingChecked() && !areAllMatchingChecked()"
+                    (change)="toggleAllMatching($event)"
+                    aria-label="Pilih semua barang yang ditampilkan"
+                    class="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                  />
+                  <label for="select-all-barang">Nama Barang</label>
+                </div>
+              </th>
+              <th scope="col" class="px-4 py-3 font-semibold">Stok</th>
+              <th scope="col" class="px-4 py-3 font-semibold">Harga</th>
+              <th scope="col" class="px-4 py-3 text-right font-semibold">Aksi</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            @for (barang of matchingItems(); track barang.id) {
+              <tr class="text-slate-700 transition hover:bg-slate-50">
+                <td class="px-4 py-3">
+                  <input
+                    type="checkbox"
+                    [id]="'barang-' + barang.id"
+                    [checked]="checkedIds().has(barang.id)"
+                    (change)="toggleChecked(barang.id, $event)"
+                    [attr.aria-label]="'Pilih ' + barang.namaBarang"
+                    class="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                  />
+                </td>
+                @if (editingId() === barang.id) {
+                  <td class="px-4 py-3">
+                    <div class="space-y-2">
+                      <label class="sr-only" [for]="'edit-name-' + barang.id">Nama barang</label>
+                      <input
+                        [id]="'edit-name-' + barang.id"
+                        type="text"
+                        maxlength="160"
+                        [value]="editName()"
+                        (input)="updateEditField('name', $event)"
+                        class="w-full rounded-md border border-slate-300 px-2 py-1.5 focus:border-blue-500 focus:outline-none"
+                      />
+                      <label class="sr-only" [for]="'edit-category-' + barang.id">Kategori barang</label>
+                      <input
+                        [id]="'edit-category-' + barang.id"
+                        type="text"
+                        maxlength="100"
+                        [value]="editCategory()"
+                        (input)="updateEditField('category', $event)"
+                        class="w-full rounded-md border border-slate-300 px-2 py-1.5 text-xs focus:border-blue-500 focus:outline-none"
+                      />
+                    </div>
+                  </td>
+                  <td class="px-4 py-3">
+                    <label class="sr-only" [for]="'edit-stock-' + barang.id">Stok</label>
+                    <input
+                      [id]="'edit-stock-' + barang.id"
+                      type="number"
+                      min="0"
+                      step="1"
+                      [value]="editStock()"
+                      (input)="updateEditField('stock', $event)"
+                      class="w-24 rounded-md border border-slate-300 px-2 py-1.5 focus:border-blue-500 focus:outline-none"
+                    />
+                  </td>
+                  <td class="px-4 py-3">
+                    <label class="sr-only" [for]="'edit-price-' + barang.id">Harga</label>
+                    <input
+                      [id]="'edit-price-' + barang.id"
+                      type="number"
+                      min="0"
+                      max="9999999999.99"
+                      step="0.01"
+                      [value]="editPrice()"
+                      (input)="updateEditField('price', $event)"
+                      class="w-28 rounded-md border border-slate-300 px-2 py-1.5 focus:border-blue-500 focus:outline-none"
+                    />
+                  </td>
+                  <td class="whitespace-nowrap px-4 py-3 text-right">
+                    <div class="flex justify-end gap-2">
+                      <button
+                        type="button"
+                        (click)="saveEdit(barang)"
+                        [disabled]="isSaving()"
+                        class="rounded-md bg-blue-600 px-3 py-1.5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:bg-slate-300"
+                      >
+                        Simpan
+                      </button>
+                      <button
+                        type="button"
+                        (click)="cancelEdit()"
+                        class="rounded-md border border-slate-300 px-3 py-1.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+                      >
+                        Batal
+                      </button>
+                    </div>
+                  </td>
+                } @else {
+                  <td class="px-4 py-3">
+                    <span class="font-medium text-slate-900">{{ barang.namaBarang }}</span>
+                    <span class="mt-1 block text-xs text-slate-500">{{ barang.kategoriBarang }}</span>
+                  </td>
+                  <td class="px-4 py-3">{{ barang.stok }}</td>
+                  <td class="whitespace-nowrap px-4 py-3">Rp {{ barang.harga }}</td>
+                  <td class="whitespace-nowrap px-4 py-3 text-right">
+                    <div class="flex justify-end gap-2">
+                      <button
+                        type="button"
+                        (click)="startEditing(barang)"
+                        [attr.aria-label]="'Edit ' + barang.namaBarang"
+                        class="rounded-md border border-slate-300 px-3 py-1.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+                      >
+                        Edit
+                      </button>
+                      <button
+                        type="button"
+                        (click)="deleteBarang(barang.id)"
+                        [disabled]="isSaving()"
+                        [attr.aria-label]="'Hapus ' + barang.namaBarang"
+                        class="rounded-md bg-red-600 px-3 py-1.5 text-sm font-semibold text-white transition hover:bg-red-700 disabled:bg-slate-300"
+                      >
+                        Hapus
+                      </button>
+                    </div>
+                  </td>
+                }
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="5" class="px-4 py-8 text-center text-slate-500">
+                  Tidak ada barang yang cocok dengan pencarian.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      @if (checkedCount() >= 1) {
+        <div
+          class="mt-4 flex flex-wrap items-center justify-end gap-3 border-t border-slate-100 pt-4"
+        >
+          <p class="text-sm text-slate-600">{{ checkedCount() }} barang dipilih</p>
+          <button
+            type="button"
+            (click)="deleteCheckedBarang()"
+            [disabled]="isSaving()"
+            class="rounded-lg bg-red-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-red-700 disabled:cursor-not-allowed disabled:bg-slate-300"
+          >
+            Hapus {{ checkedCount() }} barang terpilih
+          </button>
+        </div>
+      }
+    }
+  </section>
+</section>

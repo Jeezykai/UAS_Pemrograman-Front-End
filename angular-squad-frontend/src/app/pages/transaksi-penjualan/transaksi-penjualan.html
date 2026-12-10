@@ -1,0 +1,299 @@
+<section class="space-y-6">
+  <header class="flex flex-wrap items-start justify-between gap-4">
+    <div>
+      <p class="text-sm font-medium text-blue-700">Penjualan</p>
+      <h2 class="mt-1 text-2xl font-bold text-slate-900">Transaksi Penjualan</h2>
+      <p class="mt-2 text-sm text-slate-600">
+        Kelola transaksi, stok otomatis, dan perhitungan PPN 2,5%.
+      </p>
+    </div>
+    <button
+      type="button"
+      (click)="openCreateForm()"
+      [disabled]="isSaving() || barangList().length === 0"
+      class="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-slate-300"
+    >
+      <i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Transaksi Baru
+    </button>
+  </header>
+
+  @if (errorMessage(); as error) {
+    <p
+      role="alert"
+      class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+    >
+      {{ error }}
+    </p>
+  }
+
+  @if (showForm()) {
+    <section
+      aria-labelledby="transaction-form-title"
+      class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm md:p-6"
+    >
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h3 id="transaction-form-title" class="text-lg font-semibold text-slate-900">
+            {{ editingId() === null ? 'Buat transaksi' : 'Edit transaksi #' + editingId() }}
+          </h3>
+          <p class="mt-1 text-sm text-slate-600">
+            Harga dan PPN dihitung ulang oleh server. Stok diperiksa saat transaksi disimpan.
+          </p>
+        </div>
+        <button
+          type="button"
+          (click)="cancelForm()"
+          class="rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+        >
+          Tutup
+        </button>
+      </div>
+
+      @if (categories().length === 0) {
+        <p class="mt-4 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          Belum ada barang di master data. Tambahkan barang terlebih dahulu melalui menu Dropdown &amp; Checkbox.
+        </p>
+      }
+
+      <form class="mt-5 space-y-4" (submit)="saveTransaction($event)">
+        @for (line of draftLines(); track $index; let index = $index) {
+          <fieldset class="rounded-lg border border-slate-200 p-4">
+            <legend class="px-1 text-sm font-semibold text-slate-700">Barang {{ index + 1 }}</legend>
+            <div class="grid gap-4 md:grid-cols-[1fr_1.5fr_0.7fr_auto] md:items-end">
+              <label class="block text-sm font-medium text-slate-700">
+                Kategori
+                <select
+                  (change)="updateLine(index, 'kategoriBarang', $event)"
+                  required
+                  class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
+                >
+                  <option value="" [selected]="!line.kategoriBarang">Pilih kategori</option>
+                  @for (category of categories(); track category) {
+                    <option [value]="category" [selected]="line.kategoriBarang === category">
+                      {{ category }}
+                    </option>
+                  }
+                </select>
+              </label>
+
+              <label class="block text-sm font-medium text-slate-700">
+                Barang
+                <select
+                  (change)="updateLine(index, 'barangId', $event)"
+                  [disabled]="!line.kategoriBarang"
+                  required
+                  class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 disabled:bg-slate-100"
+                >
+                  <option value="" [selected]="!line.barangId">
+                    {{ line.kategoriBarang ? 'Pilih barang' : 'Pilih kategori dahulu' }}
+                  </option>
+                  @for (barang of productsFor(line.kategoriBarang); track barang.id) {
+                    <option
+                      [value]="barang.id"
+                      [selected]="line.barangId === barang.id.toString()"
+                    >
+                      {{ barang.namaBarang }} · stok {{ barang.stok }} ·
+                      {{ barang.harga | currency: 'IDR':'symbol':'1.2-2':'id-ID' }}
+                    </option>
+                  }
+                </select>
+              </label>
+
+              <label class="block text-sm font-medium text-slate-700">
+                Jumlah
+                <input
+                  type="number"
+                  min="1"
+                  max="100000"
+                  step="1"
+                  required
+                  [value]="line.jumlah"
+                  (input)="updateLine(index, 'jumlah', $event)"
+                  class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2.5 text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
+                />
+              </label>
+
+              <div class="flex items-center justify-between gap-3 md:justify-end">
+                <span class="text-sm font-semibold text-slate-800">
+                  {{ lineSubtotal(line) | currency: 'IDR':'symbol':'1.2-2':'id-ID' }}
+                </span>
+                <button
+                  type="button"
+                  (click)="removeLine(index)"
+                  [disabled]="draftLines().length === 1"
+                  [attr.aria-label]="'Hapus barang ' + (index + 1)"
+                  class="rounded-md border border-red-200 px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <i class="bi bi-trash" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+          </fieldset>
+        }
+
+        <button
+          type="button"
+          (click)="addLine()"
+          class="rounded-md border border-blue-200 px-3 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-50"
+        >
+          <i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Tambah barang
+        </button>
+
+        <div class="flex flex-wrap items-center justify-end gap-x-8 gap-y-2 border-t border-slate-200 pt-4 text-sm">
+          <p>Subtotal <strong class="ms-2">{{ draftSubtotal() | currency: 'IDR':'symbol':'1.2-2':'id-ID' }}</strong></p>
+          <p>PPN (2,5%) <strong class="ms-2">{{ draftPpn() | currency: 'IDR':'symbol':'1.2-2':'id-ID' }}</strong></p>
+          <p class="text-base">Total <strong class="ms-2 text-blue-700">{{ (draftSubtotal() + draftPpn()) | currency: 'IDR':'symbol':'1.2-2':'id-ID' }}</strong></p>
+        </div>
+
+        <div class="flex justify-end gap-2">
+          <button
+            type="button"
+            (click)="cancelForm()"
+            class="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+          >
+            Batal
+          </button>
+          <button
+            type="submit"
+            [disabled]="isSaving() || categories().length === 0"
+            class="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-slate-300"
+          >
+            {{ isSaving() ? 'Menyimpan...' : editingId() === null ? 'Simpan Transaksi' : 'Simpan Perubahan' }}
+          </button>
+        </div>
+      </form>
+    </section>
+  }
+
+  <section aria-labelledby="transaction-list-title" class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm md:p-6">
+    <div class="flex flex-wrap items-start justify-between gap-4">
+      <div>
+        <h3 id="transaction-list-title" class="text-lg font-semibold text-slate-900">Daftar transaksi</h3>
+        <p class="mt-1 text-sm text-slate-500" aria-live="polite">
+          {{ filteredTransactions().length }} transaksi · {{ selectedCount() }} dipilih
+        </p>
+      </div>
+      <label class="w-full sm:max-w-sm">
+        <span class="sr-only">Cari transaksi</span>
+        <input
+          type="search"
+          [value]="searchTerm()"
+          (input)="setSearchTerm($event)"
+          placeholder="Cari nomor, tanggal, kategori, atau barang..."
+          class="block w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
+        />
+      </label>
+    </div>
+
+    @if (isLoading()) {
+      <p role="status" class="mt-5 rounded-lg bg-slate-50 px-4 py-8 text-center text-sm text-slate-500">
+        Memuat transaksi dan master barang...
+      </p>
+    } @else if (transactions().length === 0) {
+      <p class="mt-5 rounded-lg bg-slate-50 px-4 py-8 text-center text-sm text-slate-500">
+        Belum ada transaksi penjualan.
+      </p>
+    } @else if (filteredTransactions().length === 0) {
+      <p class="mt-5 rounded-lg bg-slate-50 px-4 py-8 text-center text-sm text-slate-500">
+        Tidak ada transaksi yang cocok dengan pencarian.
+      </p>
+    } @else {
+      <div class="mt-5 overflow-x-auto">
+        <table class="w-full min-w-[900px] divide-y divide-slate-200 text-left text-sm">
+          <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+            <tr>
+              <th scope="col" class="w-12 px-3 py-3">
+                <input
+                  type="checkbox"
+                  [checked]="allFilteredSelected()"
+                  [indeterminate]="selectedCount() > 0 && !allFilteredSelected()"
+                  (change)="toggleAllFiltered($event)"
+                  aria-label="Pilih semua transaksi yang ditampilkan"
+                  class="h-4 w-4 rounded border-slate-300 text-blue-600"
+                />
+              </th>
+              <th scope="col" class="px-3 py-3">
+                <button type="button" (click)="sortBy('id')" class="font-semibold hover:text-blue-700">
+                  No. Transaksi <i class="bi bi-arrow-down-up ms-1" aria-hidden="true"></i>
+                </button>
+              </th>
+              <th scope="col" class="px-3 py-3">
+                <button type="button" (click)="sortBy('tanggal')" class="font-semibold hover:text-blue-700">
+                  Tanggal <i class="bi bi-arrow-down-up ms-1" aria-hidden="true"></i>
+                </button>
+              </th>
+              <th scope="col" class="px-3 py-3 font-semibold">Barang</th>
+              <th scope="col" class="px-3 py-3 text-right font-semibold">Subtotal</th>
+              <th scope="col" class="px-3 py-3 text-right font-semibold">PPN 2,5%</th>
+              <th scope="col" class="px-3 py-3">
+                <button type="button" (click)="sortBy('total')" class="float-right font-semibold hover:text-blue-700">
+                  Total <i class="bi bi-arrow-down-up ms-1" aria-hidden="true"></i>
+                </button>
+              </th>
+              <th scope="col" class="px-3 py-3 text-right font-semibold">Aksi</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            @for (transaction of filteredTransactions(); track transaction.id) {
+              <tr class="text-slate-700 hover:bg-slate-50">
+                <td class="px-3 py-3">
+                  <input
+                    type="checkbox"
+                    [checked]="selectedIds().has(transaction.id)"
+                    (change)="toggleSelected(transaction.id, $event)"
+                    [attr.aria-label]="'Pilih transaksi ' + transaction.id"
+                    class="h-4 w-4 rounded border-slate-300 text-blue-600"
+                  />
+                </td>
+                <td class="whitespace-nowrap px-3 py-3 font-semibold text-slate-900">#{{ transaction.id }}</td>
+                <td class="whitespace-nowrap px-3 py-3">{{ transaction.tanggal | date: 'dd MMM yyyy' }}</td>
+                <td class="max-w-xs px-3 py-3" [title]="itemSummary(transaction)">
+                  {{ itemSummary(transaction) }}
+                </td>
+                <td class="whitespace-nowrap px-3 py-3 text-right">{{ transaction.subtotal | currency: 'IDR':'symbol':'1.2-2':'id-ID' }}</td>
+                <td class="whitespace-nowrap px-3 py-3 text-right">{{ transaction.ppn | currency: 'IDR':'symbol':'1.2-2':'id-ID' }}</td>
+                <td class="whitespace-nowrap px-3 py-3 text-right font-semibold text-slate-900">{{ transaction.total | currency: 'IDR':'symbol':'1.2-2':'id-ID' }}</td>
+                <td class="whitespace-nowrap px-3 py-3 text-right">
+                  <div class="flex justify-end gap-2">
+                    <button
+                      type="button"
+                      (click)="editTransaction(transaction)"
+                      [disabled]="isSaving()"
+                      [attr.aria-label]="'Edit transaksi ' + transaction.id"
+                      class="rounded-md border border-slate-300 px-2.5 py-1.5 font-medium text-slate-700 hover:bg-slate-100"
+                    >
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      (click)="deleteTransaction(transaction)"
+                      [disabled]="isSaving()"
+                      [attr.aria-label]="'Hapus transaksi ' + transaction.id"
+                      class="rounded-md bg-red-600 px-2.5 py-1.5 font-medium text-white hover:bg-red-700 disabled:bg-slate-300"
+                    >
+                      Hapus
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      @if (selectedCount() > 0) {
+        <div class="mt-4 flex flex-wrap items-center justify-end gap-3 border-t border-slate-100 pt-4">
+          <span class="text-sm text-slate-600">{{ selectedCount() }} transaksi dipilih</span>
+          <button
+            type="button"
+            (click)="deleteSelected()"
+            [disabled]="isSaving()"
+            class="rounded-lg bg-red-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-700 disabled:bg-slate-300"
+          >
+            Hapus Terpilih
+          </button>
+        </div>
+      }
+    }
+  </section>
+</section>

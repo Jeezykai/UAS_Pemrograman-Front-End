@@ -1,0 +1,68 @@
+<section class="mx-auto max-w-3xl">
+  <div class="mb-6">
+    <p class="text-sm font-semibold uppercase tracking-wide text-indigo-600">SignalR</p>
+    <h2 class="mt-1 text-2xl font-bold text-slate-900">Live notifications</h2>
+    <p class="mt-2 text-sm text-slate-600">
+      Send a notification and receive it instantly in every connected browser window.
+    </p>
+  </div>
+
+  <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm md:p-7">
+    <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h3 class="font-semibold text-slate-900">Notification center</h3>
+        <p class="mt-1 text-sm text-slate-500">Messages arrive in real time.</p>
+      </div>
+      <span
+        class="inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold"
+        [class.bg-emerald-50]="notificationService.status() === 'connected'"
+        [class.text-emerald-700]="notificationService.status() === 'connected'"
+        [class.bg-amber-50]="notificationService.status() === 'connecting' || notificationService.status() === 'reconnecting'"
+        [class.text-amber-700]="notificationService.status() === 'connecting' || notificationService.status() === 'reconnecting'"
+        [class.bg-red-50]="notificationService.status() === 'disconnected' && !isConnecting()"
+        [class.text-red-700]="notificationService.status() === 'disconnected' && !isConnecting()"
+      >
+        <span class="h-2 w-2 rounded-full bg-current"></span>
+        {{ isConnecting() ? 'Connecting' : notificationService.status() === 'reconnecting' ? 'Reconnecting' : notificationService.status() === 'connected' ? 'Connected' : 'Disconnected' }}
+      </span>
+    </div>
+
+    @if (error(); as errorMessage) {
+      <p class="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">
+        {{ errorMessage }}
+      </p>
+    }
+
+    <form class="mb-6 flex flex-col gap-3 sm:flex-row" (ngSubmit)="send()">
+      <input
+        class="min-w-0 flex-1 rounded-lg border border-slate-300 px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100"
+        name="notification"
+        [ngModel]="message()"
+        (ngModelChange)="message.set($event)"
+        placeholder="Write a notification..."
+        autocomplete="off"
+        maxlength="500"
+      />
+      <button
+        class="rounded-lg bg-indigo-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+        type="submit"
+        [disabled]="!message().trim() || notificationService.status() !== 'connected'"
+      >
+        Send notification
+      </button>
+    </form>
+
+    <div class="space-y-3" aria-live="polite">
+      @for (notification of notificationService.notifications(); track $index) {
+        <article class="flex flex-col gap-2 rounded-lg border border-slate-200 border-l-4 border-l-indigo-500 bg-slate-50 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+          <p class="break-words text-sm text-slate-800">{{ notification.message }}</p>
+          <time class="shrink-0 text-xs text-slate-500">{{ notification.receivedAt | date: 'HH:mm:ss' }}</time>
+        </article>
+      } @empty {
+        <p class="rounded-lg bg-slate-50 px-4 py-8 text-center text-sm text-slate-500">
+          No notifications yet. Send one to try it out.
+        </p>
+      }
+    </div>
+  </div>
+</section>
